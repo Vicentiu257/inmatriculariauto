@@ -90,14 +90,25 @@
     });
   });
 
+  /* ---------- mesaj WhatsApp predefinit, în funcție de pagină ---------- */
+  (function () {
+    var h = document.querySelector("h1"), topic = h ? h.textContent.trim() : "";
+    var isHome = /index\.html$|\/$/.test(location.pathname) || !topic;
+    var txt = "Bună ziua! Am găsit site-ul dumneavoastră" + (isHome ? "" : " (pagina „" + topic + "”)") + " și aș dori o ofertă pentru un dosar auto. Vă pot trimite pozele documentelor mașinii? Vă mulțumesc!";
+    $$('a[href^="https://wa.me/"]').forEach(function (a) { a.href = WA + "?text=" + encodeURIComponent(txt); });
+  })();
+
   /* ---------- cerere ofertă (WhatsApp / e-mail) ---------- */
   $$("form.qf").forEach(function (f) {
     var kind = "wa";
     $$("button[data-k]", f).forEach(function (b) { b.addEventListener("click", function () { kind = b.getAttribute("data-k"); }); });
     f.addEventListener("submit", function (e) {
       e.preventDefault();
-      var g = function (n) { var el = f.elements[n]; return el && el.value.trim() ? el.value.trim() : "-"; };
-      var t = "Cerere ofertă: " + g("serv") + "\nNume: " + g("nume") + "\nTelefon: " + g("tel") + "\nDetalii: " + g("det");
+      var g = function (n) { var el = f.elements[n]; return el && el.value.trim() ? el.value.trim() : ""; };
+      var t = "Bună ziua! Mă numesc " + (g("nume") || "-") + " și aș dori o ofertă pentru: " + g("serv") + ".\n";
+      if (g("zona")) t += "Zona: " + g("zona") + "\n";
+      if (g("det")) t += "Detalii (mașina, situația): " + g("det") + "\n";
+      t += "Mă puteți contacta la " + (g("tel") || "-") + ". Vă mulțumesc!";
       if (kind === "wa") window.open(WA + "?text=" + encodeURIComponent(t), "_blank", "noopener");
       else window.location.href = "mailto:" + MAIL + "?subject=" + encodeURIComponent("Cerere ofertă: " + g("serv")) + "&body=" + encodeURIComponent(t);
     });
